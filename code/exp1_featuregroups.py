@@ -36,7 +36,7 @@ def make_pre(groups):
                                            sparse_output=False), ['track_genre']))
     if 'artist' in groups:
         parts.append(('art', Pipeline([('te', core.ArtistTargetEncoder(m=10.0)),
-                                       ('sc', StandardScaler())]), ['artists','track_id']))
+                                       ('sc', StandardScaler())]), ['artists','track_id','song_id']))
     return ColumnTransformer(parts, remainder='drop')
 
 
@@ -75,7 +75,7 @@ def tune(name, tr):
                                scoring='neg_root_mean_squared_error',
                                random_state=SEED, n_jobs=1)
     t0 = time.time()
-    s.fit(tr, tr.popularity, groups=tr.track_id)
+    s.fit(tr, tr.popularity, groups=tr.song_id)
     best = {k.replace('model__', ''): v for k, v in s.best_params_.items()}
     print(f'  tuned {name:13s} cv_rmse={-s.best_score_:.3f} '
           f'({time.time()-t0:.0f}s) {best}', flush=True)
@@ -86,7 +86,7 @@ def main():
     d = core.load()
     tr, te = core.holdout(d)
     print(f'train {len(tr)}  test {len(te)}  '
-          f'overlap {len(set(tr.track_id) & set(te.track_id))}', flush=True)
+          f'overlap ids {len(set(tr.track_id) & set(te.track_id))} songs {len(set(tr.song_id) & set(te.song_id))}', flush=True)
 
     base = DummyRegressor(strategy='mean').fit(tr[core.AUDIO], tr.popularity)
     rows = [dict(features='-', model='Mean baseline',

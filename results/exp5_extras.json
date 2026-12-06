@@ -1,0 +1,73 @@
+{
+  "kaggle_genre": {
+    "as_published_with_row_index": 0.9988771929824561,
+    "row_index_removed": 0.21126315789473685,
+    "rows_removed_by_drop_duplicates": 0
+  },
+  "kaggle_popular": {
+    "row_split_85_15": {
+      "accuracy": 0.8457894736842105,
+      "precision_pos": 0.7575647101713452,
+      "recall_pos": 0.5130864197530864,
+      "f1_pos": 0.6118062711614898,
+      "notebook_formula_precision": 0.9490421455938697,
+      "notebook_formula_recall": 0.862645399456711,
+      "positive_rate": 0.23684210526315788
+    },
+    "song_split_85_15": {
+      "accuracy": 0.802298583700952,
+      "precision_pos": 0.6219903691813804,
+      "recall_pos": 0.3861484803188839,
+      "f1_pos": 0.4764832462342453,
+      "notebook_formula_precision": 0.9287119721507492,
+      "notebook_formula_recall": 0.8327904451682954,
+      "positive_rate": 0.2329928024146738
+    }
+  },
+  "kaggle_ann": {
+    "row_split": {
+      "accuracy": 0.6785380116959064,
+      "precision_pos": 0.6391773364250428,
+      "recall_pos": 0.7677403729716639,
+      "f1_pos": 0.6975848599878968
+    },
+    "song_split": {
+      "accuracy": 0.6327490132342698,
+      "precision_pos": 0.6037918776257676,
+      "recall_pos": 0.6790646959050157,
+      "f1_pos": 0.6392199349945829
+    },
+    "median_threshold": 35.0
+  },
+  "mlp_regression": {
+    "grid": [
+      "{'hidden_layer_sizes': (64,), 'alpha': 0.001}",
+      "{'hidden_layer_sizes': (128, 64), 'alpha': 0.001}",
+      "{'hidden_layer_sizes': (128, 64), 'alpha': 0.01}"
+    ],
+    "cv_rmse": [
+      16.81710677695387,
+      18.31803677449509,
+      18.19064078638623
+    ],
+    "best": "{'hidden_layer_sizes': (64,), 'alpha': 0.001}",
+    "test": {
+      "RMSE": 17.033014898613516,
+      "MAE": 11.569439320333771,
+      "R2": 0.423841709878494
+    }
+  },
+  "shap_groups": {
+    "mean_abs_shap": {
+      "audio": 1.5856624354614544,
+      "genre": 1.7277195568576305,
+      "artist": 11.51025621623847
+    },
+    "share": {
+      "audio": 0.10696850618939589,
+      "genre": 0.11655165436108884,
+      "artist": 0.7764798394495153
+    },
+    "rows": 3000
+  }
+}

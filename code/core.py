@@ -43,6 +43,25 @@ AUDIO = ['danceability','energy','key','loudness','mode','speechiness',
          'time_signature','duration_ms','explicit']
 
 
+def song_key(d):
+    """One id per SONG, not per Spotify release.
+
+    The same recording is often released under several track_ids (single,
+    album, compilation, remaster). Those copies share artist and title, so
+    grouping only by track_id still lets a song sit on both sides of a split.
+    Key = lowercased artists + title with bracketed tags and ' - ...' suffixes
+    removed (feat., Remastered, Radio Edit). This merges slightly more than
+    strictly needed, which only makes the split stricter.
+    """
+    import re
+    def norm(s):
+        s = re.sub(r'\s*[\(\[].*?[\)\]]', '', s)
+        s = re.sub(r'\s+-\s+.*$', '', s)
+        return re.sub(r'\s+', ' ', s).strip()
+    t = d['track_name'].str.lower().str.strip().map(norm)
+    return d['artists'].str.lower().str.strip() + '||' + t
+
+
 def load():
     global CSV
     if CSV is None:
@@ -50,13 +69,14 @@ def load():
     d = pd.read_csv(CSV).drop(columns=['Unnamed: 0'])
     d = d.dropna(subset=['artists','track_name'])          # 1 incomplete record
     d['explicit'] = d['explicit'].astype(int)
+    d['song_id'] = song_key(d)
     return d.reset_index(drop=True)
 
 
 def holdout(d, test_size=0.2, seed=SEED):
     """One untouched test set, grouped by track_id."""
     gss = GroupShuffleSplit(n_splits=1, test_size=test_size, random_state=seed)
-    tr, te = next(gss.split(d, groups=d.track_id))
+    tr, te = next(gss.split(d, groups=d.song_id))
     return d.iloc[tr].reset_index(drop=True), d.iloc[te].reset_index(drop=True)
 
 
@@ -114,9 +134,10 @@ class ArtistTargetEncoder(BaseEstimator, TransformerMixin):
         X = X.reset_index(drop=True)
         y = np.asarray(y, float)
         out = np.zeros((len(X), 2))
-        groups = X['track_id'] if 'track_id' in X.columns else pd.Series(np.arange(len(X)))
+        gcol = 'song_id' if 'song_id' in X.columns else 'track_id'
+        groups = X[gcol] if gcol in X.columns else pd.Series(np.arange(len(X)))
         splitter = (GroupKFold(self.n_folds).split(X, y, groups=groups)
-                    if 'track_id' in X.columns
+                    if gcol in X.columns
                     else KFold(self.n_folds, shuffle=True,
                                random_state=self.seed).split(X))
         for i_fit, i_app in splitter:

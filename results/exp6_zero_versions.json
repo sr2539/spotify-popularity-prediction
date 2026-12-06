@@ -1,0 +1,10 @@
+{
+  "zero_rows": 16019,
+  "zero_rows_with_a_popular_other_version": 6378,
+  "share_of_zeros": 0.3981521942693052,
+  "median_popularity_of_that_other_version": 60.5,
+  "zero_share_multi_release_songs": 0.38683066404072686,
+  "zero_share_single_release_songs": 0.06440611794966011,
+  "songs_with_more_than_one_track_id": 6248,
+  "rows_in_those_songs": 26911
+}

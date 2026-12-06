@@ -1,8 +1,8 @@
 {
   "cv_rmse": {
-    "Ridge": 16.68116519243182,
-    "RandomForest": 15.880968149306506,
-    "HistGB": 15.983408128401592
+    "Ridge": 16.689334715330304,
+    "RandomForest": 16.34347423422444,
+    "HistGB": 16.252111373064142
   },
-  "selected_by_cv": "RandomForest"
+  "selected_by_cv": "HistGB"
 }

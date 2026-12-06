@@ -14,19 +14,17 @@ plt.rcParams.update({'font.family': 'DejaVu Sans', 'font.size': 9,
 
 def fig_splitgap():
     g = json.load(open('exp0_splitgap.json'))
-    labels = ['Naive row-level\nsplit', 'Naive: ids seen\nin training',
-              'Naive: ids not\nseen', 'Grouped split\non track_id']
-    vals = [g['naive_all']['R2'], g['naive_seen_ids']['R2'],
-            g['naive_unseen_ids']['R2'], g['grouped']['R2']]
-    cols = [WARM, PALE, PALE, BLUE]
-    fig, ax = plt.subplots(figsize=(6.0, 2.9))
-    b = ax.bar(labels, vals, color=cols, width=.62)
+    labels = ['Split by row\n(Kaggle)', 'Split by\ntrack ID', 'Split by song\n(no leak)']
+    vals = [g['naive_all']['R2'], g['grouped_by_track_id']['R2'], g['grouped']['R2']]
+    cols = [WARM, PALE, BLUE]
+    fig, ax = plt.subplots(figsize=(5.2, 2.9))
+    b = ax.bar(labels, vals, color=cols, width=.58)
     for r, v in zip(b, vals):
         ax.text(r.get_x() + r.get_width() / 2, v + .012, f'{v:.3f}',
                 ha='center', fontsize=8.5, color=INK)
-    ax.set_ylabel('Test $R^2$'); ax.set_ylim(0, .74)
+    ax.set_ylabel('Test $R^2$'); ax.set_ylim(0, .72)
     ax.yaxis.grid(True, color=GRID, lw=.8); ax.set_axisbelow(True)
-    ax.set_title('The same model scored under two splitting rules',
+    ax.set_title('The same model scored under three splitting rules',
                  fontsize=9.5, loc='left', pad=9)
     fig.tight_layout(); fig.savefig('fig1_splitgap.png', dpi=300)
 
@@ -49,7 +47,7 @@ def fig_groups():
     ax.set_ylabel('Test $R^2$'); ax.set_ylim(0, .60)
     ax.yaxis.grid(True, color=GRID, lw=.8); ax.set_axisbelow(True)
     ax.legend(frameon=False, ncol=3, loc='upper left', fontsize=8.5)
-    ax.set_title('Every subset of {audio, genre, artist}, identical grouped split',
+    ax.set_title('Every subset of {audio, genre, artist}, split by song',
                  fontsize=9.5, loc='left', pad=9)
     fig.tight_layout(); fig.savefig('fig2_featuregroups.png', dpi=300)
 
@@ -59,16 +57,20 @@ def fig_hurdle():
         f = pd.read_csv('exp2_hurdle_full.csv')
     except FileNotFoundError:
         return
-    lab = [m.split('. ', 1)[-1].replace(' (', '\n(') for m in f.model]
-    fig, ax = plt.subplots(figsize=(6.0, 2.8))
-    b = ax.bar(lab, f.RMSE, color=[PALE, PALE, BLUE], width=.55)
-    for r, v in zip(b, f.RMSE):
-        ax.text(r.get_x() + r.get_width() / 2, v + .12, f'{v:.2f}',
-                ha='center', fontsize=8.5, color=INK)
-    ax.set_ylabel('Test RMSE (full population)')
-    ax.set_ylim(0, max(f.RMSE) * 1.22)
+    lab = ['Direct', 'Drop zeros', 'Hurdle']
+    x = np.arange(3); w = .36
+    fig, ax = plt.subplots(figsize=(5.6, 2.8))
+    for i, (m, c) in enumerate([('RMSE', PALE), ('MAE', BLUE)]):
+        b = ax.bar(x + (i - .5) * w, f[m], w, color=c, label=m)
+        for r, v in zip(b, f[m]):
+            ax.text(r.get_x() + r.get_width() / 2, v + .15, f'{v:.2f}',
+                    ha='center', fontsize=8, color=INK)
+    ax.set_xticks(x); ax.set_xticklabels(lab)
+    ax.set_ylabel('Test error, all songs (lower is better)')
+    ax.set_ylim(0, f.RMSE.max() * 1.22)
     ax.yaxis.grid(True, color=GRID, lw=.8); ax.set_axisbelow(True)
-    ax.set_title('Zero-popularity treatments, scored on the identical test set',
+    ax.legend(frameon=False, ncol=2, loc='upper left', fontsize=8.5)
+    ax.set_title('Three ways to handle zeros, scored on the same test songs',
                  fontsize=9.5, loc='left', pad=9)
     fig.tight_layout(); fig.savefig('fig4_hurdle.png', dpi=300)
 

@@ -31,7 +31,7 @@ def pre():
         ('aud', StandardScaler(), core.AUDIO),
         ('gen', OneHotEncoder(handle_unknown='ignore', sparse_output=False), ['track_genre']),
         ('art', Pipeline([('te', core.ArtistTargetEncoder(m=10.0)),
-                          ('sc', StandardScaler())]), ['artists','track_id']),
+                          ('sc', StandardScaler())]), ['artists','track_id','song_id']),
     ])
 
 
