@@ -12,7 +12,30 @@ import numpy as np, pandas as pd
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.model_selection import GroupShuffleSplit, GroupKFold, KFold
 
-CSV = '/mnt/user-data/uploads/dataset.csv'
+def _find_csv():
+    """Locate the Kaggle dataset.csv without hard-coding anyone's paths.
+
+    Checked in order: $SPOTIFY_CSV, the directory holding this file, the
+    repository root, and the current working directory. Kaggle notebooks
+    mount it under /kaggle/input/, so that is checked too.
+    """
+    import os, glob
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.environ.get('SPOTIFY_CSV'),
+             os.path.join(here, 'dataset.csv'),
+             os.path.join(here, '..', 'dataset.csv'),
+             'dataset.csv']
+    cands += glob.glob('/kaggle/input/*/dataset.csv')
+    for c in cands:
+        if c and os.path.exists(c):
+            return os.path.abspath(c)
+    raise FileNotFoundError(
+        "dataset.csv not found. Download it from "
+        "https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset "
+        "and put it next to core.py, or set SPOTIFY_CSV=/path/to/dataset.csv")
+
+
+CSV = None          # resolved lazily by load(), so importing never fails
 SEED = 20261203
 
 AUDIO = ['danceability','energy','key','loudness','mode','speechiness',
@@ -21,6 +44,9 @@ AUDIO = ['danceability','energy','key','loudness','mode','speechiness',
 
 
 def load():
+    global CSV
+    if CSV is None:
+        CSV = _find_csv()
     d = pd.read_csv(CSV).drop(columns=['Unnamed: 0'])
     d = d.dropna(subset=['artists','track_name'])          # 1 incomplete record
     d['explicit'] = d['explicit'].astype(int)
