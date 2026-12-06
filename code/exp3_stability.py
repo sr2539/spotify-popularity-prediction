@@ -26,7 +26,7 @@ def pre(groups=('audio', 'genre', 'artist')):
                                            sparse_output=False), ['track_genre']))
     if 'artist' in groups:
         parts.append(('art', Pipeline([('te', core.ArtistTargetEncoder(m=10.0)),
-                                       ('sc', StandardScaler())]), ['artists','track_id']))
+                                       ('sc', StandardScaler())]), ['artists','track_id','song_id']))
     return ColumnTransformer(parts)
 
 
@@ -40,7 +40,7 @@ def main():
     # ---- repeated grouped splits -----------------------------------------
     recs = []
     gss = GroupShuffleSplit(n_splits=N_REPEATS, test_size=0.2, random_state=SEED)
-    for rep, (i_tr, i_te) in enumerate(gss.split(d, groups=d.track_id)):
+    for rep, (i_tr, i_te) in enumerate(gss.split(d, groups=d.song_id)):
         tr, te = d.iloc[i_tr], d.iloc[i_te]
         for sub in SUBS:
             p = Pipeline([('pre', pre(sub)),

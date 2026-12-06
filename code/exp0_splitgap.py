@@ -26,7 +26,7 @@ def pre():
         ('aud', StandardScaler(), core.AUDIO),
         ('gen', OneHotEncoder(handle_unknown='ignore', sparse_output=False), ['track_genre']),
         ('art', Pipeline([('te', core.ArtistTargetEncoder(m=10.0)),
-                          ('sc', StandardScaler())]), ['artists','track_id']),
+                          ('sc', StandardScaler())]), ['artists','track_id','song_id']),
     ])
 
 
@@ -43,7 +43,7 @@ def main():
 
     # ---- naive row-level split -------------------------------------------
     tr, te = train_test_split(d, test_size=0.2, random_state=SEED)
-    seen = te.track_id.isin(set(tr.track_id))
+    seen = te.song_id.isin(set(tr.song_id))
     print(f'naive split: {seen.mean():.1%} of test rows share a track_id with train',
           flush=True)
     model, m_all = fit_eval(tr, te)
@@ -59,10 +59,17 @@ def main():
     gtr, gte = core.holdout(d)
     _, m_grp = fit_eval(gtr, gte)
     out['grouped'] = m_grp
-    out['grouped_leak_fraction'] = float(gte.track_id.isin(set(gtr.track_id)).mean())
+    out['grouped_leak_fraction'] = float(gte.song_id.isin(set(gtr.song_id)).mean())
+    # the earlier protocol: grouped by track_id only, for comparison
+    from sklearn.model_selection import GroupShuffleSplit
+    i_tr, i_te = next(GroupShuffleSplit(1, test_size=0.2, random_state=SEED).split(d, groups=d.track_id))
+    ttr, tte = d.iloc[i_tr].reset_index(drop=True), d.iloc[i_te].reset_index(drop=True)
+    _, m_trk = fit_eval(ttr, tte)
+    out['grouped_by_track_id'] = m_trk
+    out['track_split_song_leak_fraction'] = float(tte.song_id.isin(set(ttr.song_id)).mean())
 
     print('\n%-34s %8s %8s %8s' % ('', 'R2', 'RMSE', 'MAE'), flush=True)
-    for k in ['naive_all', 'naive_seen_ids', 'naive_unseen_ids', 'grouped']:
+    for k in ['naive_all', 'naive_seen_ids', 'naive_unseen_ids', 'grouped_by_track_id', 'grouped']:
         v = out[k]
         print('%-34s %8.4f %8.3f %8.3f' % (k, v['R2'], v['RMSE'], v['MAE']), flush=True)
 
