@@ -1,0 +1,17 @@
+{
+  "Ridge": {
+    "alpha": 26.366508987303583
+  },
+  "RandomForest": {
+    "min_samples_leaf": 1,
+    "max_features": "sqrt",
+    "max_depth": null
+  },
+  "HistGB": {
+    "min_samples_leaf": 20,
+    "max_leaf_nodes": 255,
+    "max_iter": 200,
+    "learning_rate": 0.06,
+    "l2_regularization": 0.0
+  }
+}
