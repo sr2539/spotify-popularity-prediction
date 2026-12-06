@@ -48,9 +48,13 @@ Ridge 16.681), not by test score.
 
 ## Running it
 
+Download `dataset.csv` from the [Kaggle page](https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset)
+and drop it in `code/`. The scripts also check the repository root, the working
+directory, `/kaggle/input/*/`, and `$SPOTIFY_CSV` if you prefer to keep it
+elsewhere.
+
 ```bash
 pip install -r requirements.txt
-# place the Kaggle dataset.csv where core.CSV points
 python code/exp1_featuregroups.py   # writes best_params.json — run FIRST
 python code/exp0_splitgap.py
 python code/exp2_hurdle.py
